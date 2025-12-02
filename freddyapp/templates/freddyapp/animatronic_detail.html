@@ -1,0 +1,20 @@
+{% extends 'freddyapp/base.html' %}
+
+{% block content %}
+<h1>{{ animatronic.name }}</h1>
+
+<p><strong>Animal type:</strong> {{ animatronic.get_animal_display }}</p>
+<p><strong>Build date:</strong> {{ animatronic.build_date }}</p>
+<p><strong>Decommissioned:</strong> {{ animatronic.decommissioned }}</p>
+
+<p><strong>Parties:</strong></p>
+<ul>
+    {% for party in animatronic.parties.all %}
+        <li>{{ party.name }} — {{ party.attendants }} attendants</li>
+    {% empty %}
+        <li>No parties</li>
+    {% endfor %}
+</ul>
+
+<a href="{% url 'animatronic_list' %}">Back to list</a>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'freddyapp/base.html' %}
+
+{% block content %}
+<h1>Animatronics</h1>
+
+{% if perms.freddyapp.add_animatronic %}
+    <a href="{% url 'animatronic_new' %}">New animatronic</a>
+{% endif %}
+
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Name</th>
+        <th>Animal</th>
+        <th>Build date</th>
+        <th>Decommissioned</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for anim in animatronics %}
+    <tr>
+        <td>{{ anim.name }}</td>
+        <td>{{ anim.get_animal_display }}</td>
+        <td>{{ anim.build_date }}</td>
+        <td>{{ anim.decommissioned }}</td>
+
+        <td>
+            {% if perms.freddyapp.view_animatronic %}
+                <a href="{% url 'animatronic_view' anim.pk %}">View</a>
+            {% endif %}
+
+            {% if perms.freddyapp.change_animatronic %}
+                <a href="{% url 'animatronic_edit' anim.pk %}">Edit</a>
+            {% endif %}
+
+            {% if perms.freddyapp.delete_animatronic %}
+                <a href="{% url 'animatronic_delete' anim.pk %}">Delete</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

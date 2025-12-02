@@ -1,0 +1,14 @@
+{% extends 'freddyapp/base.html' %}
+
+{% block content %}
+<h1>Delete animatronic</h1>
+
+<p>Are you sure you want to delete "{{ object.name }}"?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm</button>
+</form>
+
+<a href="{% url 'animatronic_list' %}">Cancel</a>
+{% endblock %}

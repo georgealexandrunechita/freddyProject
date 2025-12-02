@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Freddy Fazbear's Pizza</title>
+    <style>
+        body.light {
+            background: #cbe4f9ff;
+            color: #4d4444ff;
+        }
+        body.dark {
+            background: #0b2936ff;
+            color: #b3a5a5ff;
+        }
+        header a {
+            margin-right: 12px;
+        }
+    </style>
+</head>
+
+<body class="{% if request.COOKIES.theme == 'dark' %}dark{% else %}light{% endif %}">
+
+<header>
+    <!-- Dark Theme -->
+    <a href="{% url 'set_dark_theme' %}">Dark theme</a>
+    <a href="{% url 'clear_cookies' %}">Light theme</a>
+
+    <!-- Aauthentication-->
+    {% if not request.user.is_authenticated %}
+        <a href="{% url 'register' %}">Register</a>
+        <a href="{% url 'login' %}">Log in</a>
+    {% else %}
+        Hi, {{ request.user.username }}!
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+    {% csrf_token %}
+    <button style="background:none;border:none;color:blue;cursor:pointer;padding:0;">
+        Log out
+    </button>
+</form>
+    {% endif %}
+    <hr>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

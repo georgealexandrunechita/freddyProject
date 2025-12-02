@@ -1,70 +1,36 @@
 from django.db import models
-from django.core.validators import MinValueValidator, MaxValueValidator
-from django.core.exceptions import ValidationError
+
+# Modelo Party para representar las fiestas
+class Party(models.Model):
+    name = models.CharField(max_length=100)   # Nombre de la fiesta
+    attendants = models.IntegerField()        # Nº de asistentes
+
+    def __str__(self):
+        return f"{self.name} ({self.attendants} attendants)"
+
 
 class Animatronic(models.Model):
+    # Enunciado: name, máximo 50 caracteres, obligatorio
+    name = models.CharField(max_length=50)
+
+    # Enunciado: animal: select con opciones Bear, Chicken, Bunny, Fox
+    # Validación: máx 2 chars → usamos códigos de 2 letras
     ANIMAL_CHOICES = [
-        ('Be', 'Bear'),
-        ('Ch', 'Chicken'),
-        ('Bu', 'Bunny'),
-        ('Fo', 'Fox'),
+        ('BE', 'Bear'),
+        ('CH', 'Chicken'),
+        ('BU', 'Bunny'),
+        ('FO', 'Fox'),
     ]
+    animal = models.CharField(max_length=2, choices=ANIMAL_CHOICES)
 
-    name = models.CharField(
-        max_length=50,
-        verbose_name="Name"
-    )
-    animal = models.CharField(
-        max_length=2,
-        choices=ANIMAL_CHOICES,
-        verbose_name="Animal type"
-    )
-    build_date = models.CharField(
-        max_length=20,
-        verbose_name="Build date"
-    )
-    decommissioned = models.BooleanField(
-        verbose_name="Decommissioned"
-    )
+    # build_date: tipo fecha, widget de calendario (se controla en el formulario)
+    build_date = models.DateField()
 
-    def clean(self):
-        # Validación personalizada para name
-        if not self.name:
-            raise ValidationError({"name": "The name of the animatronic is required"})
-        if len(self.name) > 50:
-            raise ValidationError({"name": "The name of the animatronic must not be more than 50 characters long"})
-        # Validación personalizada para build_date
-        if not self.build_date:
-            raise ValidationError({"build_date": "The build date is required"})
-        # Validación de animal 
-        if not self.animal:
-            raise ValidationError({"animal": "Animal type is required"})
-        # Validación decommissioned
-        if self.decommissioned is None:
-            raise ValidationError({"decommissioned": "Decommissioned field is required"})
+    # decommissioned: booleano, obligatorio
+    decommissioned = models.BooleanField()
+
+    # parties: no obligatorio
+    parties = models.ManyToManyField(Party, blank=True, related_name='animatronics')
 
     def __str__(self):
         return self.name
-
-class Party(models.Model):
-    animatronic = models.ForeignKey(
-        Animatronic,
-        related_name='parties',
-        on_delete=models.CASCADE
-    )
-    name = models.CharField(
-        max_length=100,
-        verbose_name="Party Name"
-    )
-    attendants = models.IntegerField(
-        validators=[MinValueValidator(1), MaxValueValidator(999)],
-        verbose_name="Attendants"
-    )
-
-    def clean(self):
-        # Validación opcional para el nombre y asistentes
-        if self.attendants < 1:
-            raise ValidationError({"attendants": "There must be at least 1 attendant"})
-
-    def __str__(self):
-        return f"{self.name} ({self.attendants})"
